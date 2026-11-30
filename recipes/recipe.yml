@@ -7,7 +7,7 @@ base-image: ghcr.io/ublue-os/bluefin-dx
 # lenient (unanchored) Tag parser accepting tag@digest. Renovate bumps the
 # digest (see .github/renovate.json5). Re-verify on CLI upgrades.
 # See docs/adr/0003-pin-base-digest-renovate.md.
-image-version: stable@sha256:3f074b9223c6f5bbd7e530953d5f38b023bde8566f38fcdc7c3426dfb2a92d74
+image-version: stable@sha256:f668b66926ff6fc43db79eb1b34131ba0b56182759d3ec7073630335f6b1e728
 
 modules:
   - type: chezmoi
@@ -42,6 +42,8 @@ modules:
   # user's home (tmpfiles) and a preset that keeps greetd the display manager on
   # a fresh install. This module has to stay
   # after the dnf modules, since /etc/pam.d/greetd replaces the package's.
+  #
+  # Also caps core dumps at 2G (files/system/usr/lib/systemd/coredump.conf.d).
   #
   # Also creates /var/opt before BlueBuild links the /opt apps into it
   # (files/system/usr/lib/tmpfiles.d), so they exist on a fresh install's
