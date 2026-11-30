@@ -53,6 +53,10 @@ check 'no rpm-ostree 1Password group entries'   'shopt -s nullglob; f=(/usr/lib/
 check 'image /etc/group has no 1Password groups' '! grep "^onepassword" /etc/group'
 check 'no 1Password repo left behind'           '! test -e /etc/yum.repos.d/1password.repo'
 
+# recipe.yml turns fedora-multimedia off for the build and back on after it.
+# Fails if the base stops enabling it: then drop this check.
+check 'fedora-multimedia enabled again, as in the base' '! test -e /usr/lib/chauvenity-fedora-multimedia-off && dnf5 repolist --enabled | grep -q "^fedora-multimedia "'
+
 # This container's /var is empty, like a fresh install's first boot: run the
 # boot's tmpfiles lines for /opt and check every /opt app gets its link.
 check 'first boot links the /opt apps' 'systemd-tmpfiles --create --boot --prefix=/opt --prefix=/var/opt && for d in /usr/lib/opt/*; do test -L "/var/opt/${d##*/}" || { echo "no /opt/${d##*/}"; exit 1; }; done'
