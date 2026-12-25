@@ -40,7 +40,7 @@ jobs:
     container:
       # Must track the Fedora release the base image is built on, so the
       # niri and quickshell here are the ones the image ships.
-      image: registry.fedoraproject.org/fedora:44@sha256:6bd89eced4fc98766abb5cced89899520fb4bed71e6c393e889b06bfb951bcd1
+      image: registry.fedoraproject.org/fedora:44@sha256:90e2fa9815ff49423117086992e7bd0dc0412239d26c27879047460ebe73de2c
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
