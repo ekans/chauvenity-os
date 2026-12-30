@@ -14,6 +14,19 @@ modules:
     repository: "https://github.com/ekans/dotfiles"
     file-conflict-policy: replace
 
+  # Turn off negativo17's fedora-multimedia repo while the modules below install
+  # packages; the module after niri-session.yml turns it back on. The base
+  # enables it (dnf5 override in /etc/dnf/repos.override.d), so every dnf and
+  # rpm-ostree step loads its metadata, and an outage of negativo17.org fails
+  # the build, although no package here comes from it. Only if the base has it
+  # enabled: the marker file tells the later module to restore it.
+  - type: script
+    snippets:
+      - >-
+        if dnf5 repolist --enabled | grep -q '^fedora-multimedia ';
+        then dnf5 config-manager setopt fedora-multimedia.enabled=0;
+        touch /usr/lib/chauvenity-fedora-multimedia-off; fi
+
   # The display manager: greetd with a Quickshell greeter, instead of GDM. Its
   # login and greeter files are in the `files` module below. Before tools.yml on
   # purpose: greetd's sysusers scriptlet runs systemd-sysusers over every
@@ -28,6 +41,15 @@ modules:
   # Second desktop session: niri + Quickshell. The greeter offers it first and
   # GNOME one Tab away; no GNOME package or GNOME setting is touched.
   - from-file: niri-session.yml
+
+  # Turn fedora-multimedia back on, as the base ships it (see the module at the
+  # top). Keep this after the last module that installs packages.
+  - type: script
+    snippets:
+      - >-
+        if test -e /usr/lib/chauvenity-fedora-multimedia-off;
+        then dnf5 config-manager setopt fedora-multimedia.enabled=1;
+        rm /usr/lib/chauvenity-fedora-multimedia-off; fi
 
   # Select the fr keymap for the LUKS unlock prompt via rd.vconsole.keymap=fr
   # (files/system/usr/lib/bootc/kargs.d). Upstream bluefin-dx again bakes
